@@ -6,13 +6,37 @@ import BranchMark from './components/BranchMark.vue'
 import GameEmblem from './components/GameEmblem.vue'
 import RuneField from './components/RuneField.vue'
 import StarField from './components/StarField.vue'
+import { consoles } from './data/releases'
 import { eras, sideStories } from './data/timeline'
+import { pages } from './pages'
+
+// 'story' is the official timeline, split into eras. 'release' is every game in the order it
+// came out, split into console sections. Both share this layout.
+const props = defineProps({ page: { type: String, default: 'story' } })
+const isStory = props.page === 'story'
+const sections = isStory ? eras : consoles
+const otherPage = isStory
+  ? { href: pages.release.path, label: 'Release order' }
+  : { href: pages.story.path, label: 'Story order' }
+const hero = isStory
+  ? {
+      eyebrow: 'The official chronology',
+      title: 'Timeline',
+      lede: 'From the skies of Skyloft to the floating islands of Tears of the Kingdom. One story, split into three after Ocarina of Time. Scroll to follow it from the beginning.',
+      start: 'Begin the journey',
+    }
+  : {
+      eyebrow: 'Every game as it came out',
+      title: 'Release Order',
+      lede: 'From the NES in 1986 to the Nintendo Switch 2, in the order each game first came out, grouped by the console it launched on. Remakes and remasters appear where they landed.',
+      start: 'Start in 1986',
+    }
 
 const theme = useTheme()
 const { mdAndUp } = useDisplay()
 
-const activeEraId = ref(eras[0].id)
-const activeEra = computed(() => eras.find((e) => e.id === activeEraId.value))
+const activeEraId = ref(sections[0].id)
+const activeEra = computed(() => sections.find((e) => e.id === activeEraId.value))
 const sectionRefs = ref([])
 const heroRef = ref(null)
 // True once the title section has mostly scrolled away. It blurs the starry background and
@@ -45,7 +69,7 @@ onMounted(() => {
       pastHero.value = !entry.isIntersecting
       // Back at the title, always show the first era's colors. A jump to the top
       // (Home key, fast scroll) can skip every section, leaving a later era's theme.
-      if (entry.isIntersecting) setEra(eras[0].id)
+      if (entry.isIntersecting) setEra(sections[0].id)
     },
     { rootMargin: '-50% 0px 0px 0px' },
   )
@@ -88,7 +112,7 @@ const scrollToSplit = () => {
     <!-- One glow layer per era; they cross-fade as the active era changes. -->
     <div class="ambient" aria-hidden="true">
       <div
-        v-for="era in eras"
+        v-for="era in sections"
         :key="era.id"
         class="ambient__layer"
         :class="{ 'ambient__layer--on': era.id === activeEraId }"
@@ -119,13 +143,20 @@ const scrollToSplit = () => {
             {{ activeEra.title }}
           </v-chip>
         </v-fade-transition>
+        <!-- The other page. A plain link, since each page is its own prerendered file. -->
+        <v-btn :href="otherPage.href" variant="text" class="page-link">{{ otherPage.label }}</v-btn>
       </template>
     </v-app-bar>
 
     <!-- Era jump list, fixed on the right on wider screens. -->
-    <nav v-if="mdAndUp" class="era-nav" aria-label="Eras">
+    <nav
+      v-if="mdAndUp"
+      class="era-nav"
+      :class="{ 'era-nav--dense': sections.length > 12 }"
+      :aria-label="isStory ? 'Eras' : 'Consoles'"
+    >
       <button
-        v-for="era in eras"
+        v-for="era in sections"
         :key="era.id"
         class="era-nav__item"
         :class="{ 'era-nav__item--on': pastHero && era.id === activeEraId }"
@@ -171,27 +202,24 @@ const scrollToSplit = () => {
     <v-main>
       <section ref="heroRef" class="hero">
         <v-container class="text-center">
-          <p class="eyebrow text-secondary">The official chronology</p>
-          <h1 ref="heroTitleRef" class="hero__title" tabindex="-1">The Legend of Zelda<br />Timeline</h1>
-          <p class="hero__lede">
-            From the skies of Skyloft to the floating islands of Tears of the Kingdom. One story,
-            split into three after Ocarina of Time. Scroll to follow it from the beginning.
-          </p>
+          <p class="eyebrow text-secondary">{{ hero.eyebrow }}</p>
+          <h1 ref="heroTitleRef" class="hero__title" tabindex="-1">The Legend of Zelda<br />{{ hero.title }}</h1>
+          <p class="hero__lede">{{ hero.lede }}</p>
           <v-btn
             color="primary"
             variant="tonal"
             size="large"
             :append-icon="mdiChevronDown"
             class="mt-6"
-            @click="scrollTo(eras[0].id)"
+            @click="scrollTo(sections[0].id)"
           >
-            Begin the journey
+            {{ hero.start }}
           </v-btn>
         </v-container>
       </section>
 
       <section
-        v-for="era in eras"
+        v-for="era in sections"
         :id="`era-${era.id}`"
         :key="era.id"
         ref="sectionRefs"
@@ -217,7 +245,7 @@ const scrollToSplit = () => {
               :key="game.slug"
               :dot-color="game.type === 'event' ? 'secondary' : 'primary'"
               :fill-dot="true"
-              :size="game.type === 'event' ? 'x-small' : 'small'"
+              :size="game.type === 'event' || game.kind ? 'x-small' : 'small'"
             >
               <template v-if="mdAndUp" #opposite>
                 <div v-if="game.type === 'event'" class="event-when" :class="i % 2 ? 'text-left' : 'text-right'">
@@ -225,7 +253,7 @@ const scrollToSplit = () => {
                 </div>
                 <div v-else class="year" :class="i % 2 ? 'text-left' : 'text-right'">
                   <span class="text-secondary">{{ game.year }}</span>
-                  <div class="platform">{{ game.platform }}</div>
+                  <div class="platform">{{ isStory ? game.platform : game.released }}</div>
                 </div>
               </template>
 
@@ -239,13 +267,24 @@ const scrollToSplit = () => {
                 <v-card-text class="event-card__text">{{ game.summary }}</v-card-text>
               </v-card>
 
+              <!-- A remake or remaster (release-order page): text only, no artwork. -->
+              <v-card v-else-if="game.kind" class="remake-card" rounded="lg" variant="outlined">
+                <v-card-item>
+                  <div class="event-card__label text-secondary">{{ game.label }}</div>
+                  <v-card-title class="event-card__title">{{ game.title }}</v-card-title>
+                  <v-card-subtitle v-if="!mdAndUp">{{ game.released }}</v-card-subtitle>
+                </v-card-item>
+                <v-card-text class="event-card__text">{{ game.summary }}</v-card-text>
+              </v-card>
+
               <v-card v-else class="game-card" rounded="lg" elevation="8">
                 <GameEmblem :game="game" :colors="era.colors" />
                 <v-card-item>
                   <v-card-title class="game-card__title">{{ game.title }}</v-card-title>
                   <v-card-subtitle v-if="!mdAndUp">
-                    {{ game.year }} · {{ game.platform }}
+                    {{ isStory ? `${game.year} · ${game.platform}` : game.released }}
                   </v-card-subtitle>
+                  <div v-if="game.also" class="game-card__also text-secondary">{{ game.also }}</div>
                 </v-card-item>
                 <v-card-text class="game-card__text">{{ game.summary }}</v-card-text>
               </v-card>
@@ -281,20 +320,33 @@ const scrollToSplit = () => {
 
       <section class="coda">
         <v-container class="text-center">
-          <p class="eyebrow text-secondary">Outside the main line</p>
-          <h2 class="era__title">Side stories</h2>
-          <v-row justify="center" class="mt-4">
-            <v-col v-for="s in sideStories" :key="s.title" cols="12" sm="6" md="5">
-              <v-card rounded="lg" variant="tonal" color="primary" class="h-100">
-                <v-card-title class="text-wrap">{{ s.title }}</v-card-title>
-                <v-card-subtitle>{{ s.year }}</v-card-subtitle>
-                <v-card-text class="text-medium-emphasis">{{ s.note }}</v-card-text>
-              </v-card>
-            </v-col>
-          </v-row>
+          <template v-if="isStory">
+            <p class="eyebrow text-secondary">Outside the main line</p>
+            <h2 class="era__title">Side stories</h2>
+            <v-row justify="center" class="mt-4">
+              <v-col v-for="s in sideStories" :key="s.title" cols="12" sm="6" md="5">
+                <v-card rounded="lg" variant="tonal" color="primary" class="h-100">
+                  <v-card-title class="text-wrap">{{ s.title }}</v-card-title>
+                  <v-card-subtitle>{{ s.year }}</v-card-subtitle>
+                  <v-card-text class="text-medium-emphasis">{{ s.note }}</v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </template>
+          <template v-else>
+            <p class="eyebrow text-secondary">Want the story instead?</p>
+            <h2 class="era__title">See the official timeline</h2>
+            <v-btn :href="pages.story.path" color="primary" variant="tonal" size="large" class="mt-6">
+              Story order
+            </v-btn>
+          </template>
           <p class="footnote">
-            A fan-made chronology based on Nintendo's published timeline. The Legend of Zelda is a
-            trademark of Nintendo; this site is not affiliated with or endorsed by Nintendo.
+            <template v-if="isStory">A fan-made chronology based on Nintendo's published timeline.</template>
+            <template v-else>
+              Dates are each release's first date anywhere. Ports, re-releases and enhanced editions, like the Nintendo Switch 2 Editions of Breath of the Wild and Tears of the Kingdom, aren't listed.
+            </template>
+            The Legend of Zelda is a trademark of Nintendo; this site is not affiliated with or
+            endorsed by Nintendo.
           </p>
         </v-container>
       </section>

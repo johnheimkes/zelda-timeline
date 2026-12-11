@@ -221,6 +221,14 @@ body {
   line-height: 1.3;
 }
 
+/* "Also on GameCube" and similar, on the release-order page. */
+.game-card__also {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
 .game-card__text {
   line-height: 1.65;
   opacity: 0.85;
@@ -231,6 +239,14 @@ body {
   max-width: 400px;
   border: 1px dashed rgba(var(--v-theme-secondary), 0.45) !important;
   background: rgba(var(--v-theme-surface), 0.7) !important;
+}
+
+/* Remakes and remasters on the release-order page: text-only, like an event card, but with a
+   solid border so they read as releases rather than story events. */
+.remake-card {
+  max-width: 400px;
+  border: 1px solid rgba(var(--v-theme-primary), 0.4) !important;
+  background: rgba(var(--v-theme-surface), 0.8) !important;
 }
 
 .event-card__label {
@@ -390,6 +406,12 @@ body {
   gap: 14px;
 }
 
+/* The release-order page has 19 sections, so its dots sit closer together to fit on shorter
+   laptop screens. */
+.era-nav--dense {
+  gap: 6px;
+}
+
 /* The era dots are desktop-only. The app removes them below Vuetify's md breakpoint, but the
    prerendered page is the desktop layout, so hide them by CSS until the app takes over.
    This must come after the rule above to win. */
@@ -458,6 +480,13 @@ body {
   .era-chip {
     display: none;
   }
+}
+
+/* The link to the other page (story order or release order) in the header. */
+.page-link.v-btn {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
