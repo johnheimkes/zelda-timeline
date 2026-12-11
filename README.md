@@ -19,6 +19,7 @@ Live at <https://zelda.heimk.es>. Built with [Vue 3](https://vuejs.org/), [Vueti
   | The Era of Wilds | Teal-green and gold |
 
 - **Animated background.** A twinkling star field with original ancient-tech patterns drifting up in front of it, tinted with the current era's color. Once you scroll past the title, the background blurs slightly and the drift pauses. Visitors who prefer reduced motion get a still background.
+- **Release order page** at `/release-order/`: every game in the order it first came out, plus official remakes and remasters as text-only cards, split into a section per console, each with its own colors. A console the series returns to later (such as Game Boy Advance or Wii) gets a second section. Each page links to the other in the header.
 - **Timeline split section** after *Ocarina of Time*, with a button for each branch (keyboard accessible).
 - **Era navigation** dots on the right edge for jumping between sections (desktop).
 - **Link previews** for Discord, iMessage and Slack, plus a favicon and iOS home-screen icon.
@@ -39,7 +40,7 @@ Then open <http://localhost:5173>.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Starts the dev server |
-| `npm run build` | Builds the site into `dist/` and prerenders the page into `index.html`, so content shows before the JavaScript loads |
+| `npm run build` | Builds the site into `dist/` and prerenders both pages (`index.html` and `release-order/index.html`), so content shows before the JavaScript loads |
 | `npm run preview` | Serves the production build locally |
 | `npm run icons` | Re-renders the favicon PNGs and link-preview image (macOS only) |
 
@@ -61,11 +62,13 @@ src/
   components/StarField.vue    Twinkling star background
   components/RuneField.vue    Drifting ancient-tech patterns
   data/timeline.js            Eras, palettes, games and between-game events
+  data/releases.js            Console sections, palettes and release dates for the release-order page
+  pages.js                    The two pages' addresses, titles and descriptions
   plugins/vuetify.js          One Vuetify theme per era, plus SVG icons
   styles.css                  Fonts, transitions, layout styles and the few utility classes used
   styles/vuetify-settings.scss  Turns off Vuetify's unused utility classes and color palette
 public/                       Favicons, link-preview image and the Hylia Serif font
-scripts/prerender.mjs         Writes the build-time render into dist/index.html
+scripts/prerender.mjs         Writes each page's build-time render into its own HTML file
 scripts/render-icons.mjs      Renders the favicon PNGs and link-preview image
 deploy/apache/                Apache configuration for the droplet
 ```

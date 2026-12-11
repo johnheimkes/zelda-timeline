@@ -1,11 +1,13 @@
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { consoles } from '../data/releases'
 import { eras } from '../data/timeline'
 
-// One dark theme per era; the page switches between them as you scroll.
+// One dark theme per era (story page) and per console section (release page); each page
+// switches between its themes as you scroll.
 const themes = Object.fromEntries(
-  eras.map((era) => [
+  [...eras, ...consoles].map((era) => [
     era.id,
     {
       dark: true,
@@ -20,8 +22,8 @@ const themes = Object.fromEntries(
 )
 
 // A factory, so the browser and the build-time prerender (which passes `ssr`) each get
-// their own instance.
-export default function createVuetifyInstance(options = {}) {
+// their own instance. `defaultTheme` is the first section's theme on the page being shown.
+export default function createVuetifyInstance({ defaultTheme = eras[0].id, ...options } = {}) {
   return createVuetify({
     ...options,
     // SVG icons from @mdi/js, imported per icon, instead of the full icon font.
@@ -31,7 +33,7 @@ export default function createVuetifyInstance(options = {}) {
       sets: { mdi },
     },
     theme: {
-      defaultTheme: eras[0].id,
+      defaultTheme,
       themes,
     },
   })
