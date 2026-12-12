@@ -1,6 +1,3 @@
-// The site's two pages. Both use the same app and bundle; the address picks which one shows.
-// scripts/prerender.mjs writes each to its own HTML file with these titles and descriptions.
-
 export const pages = {
   story: {
     path: '/',
@@ -24,6 +21,5 @@ export const pages = {
   },
 }
 
-// The page for an address. Anything that isn't the release page shows the story timeline.
 export const pageForPath = (path) =>
   path.replace(/\/+$/, '') === pages.release.path.replace(/\/+$/, '') ? 'release' : 'story'

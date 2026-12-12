@@ -1,8 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-// Original illustrated scene for each game, keyed by slug and tinted with its era palette.
-// To use your own picture instead, add src/assets/games/<slug>.(jpg|png|webp).
 const customImages = import.meta.glob('../assets/games/*.{jpg,jpeg,png,webp}', {
   eager: true,
   import: 'default',
@@ -20,9 +18,6 @@ const customSrc = computed(() => {
   return match?.[1]
 })
 
-// Until a card nears the screen it shows a same-size gradient instead of its scene. That keeps
-// the prerendered HTML small and spares phones from drawing all 20 scenes on load. The
-// prerender never draws scenes, since onMounted doesn't run on the server.
 const frame = ref(null)
 const drawn = ref(false)
 let observer
@@ -38,7 +33,6 @@ onMounted(() => {
       drawn.value = true
       observer.disconnect()
     },
-    // Start drawing well before the card scrolls into view.
     { rootMargin: '600px 0px' },
   )
   observer.observe(frame.value)
@@ -50,7 +44,6 @@ const slug = props.game.slug
 const id = (name) => `scene-${slug}-${name}`
 const url = (name) => `url(#${id(name)})`
 
-// Deterministic randomness so each scene draws the same way every time.
 const seeded = (salt) => {
   let seed = ([...slug].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) + salt) >>> 0
   return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
@@ -82,7 +75,6 @@ const hills = (base, amp, freq, phase = 0, floor = 225) => {
   return `${d} L400 ${floor} Z`
 }
 
-// A floating island: rocky underside plus a separate grassy top.
 const island = (cx, cy, w) => {
   const h = w * 0.45
   return `M${cx - w / 2} ${cy} Q${cx} ${cy - w * 0.08} ${cx + w / 2} ${cy} L${cx + w * 0.3} ${cy + h * 0.4} L${cx + w * 0.12} ${cy + h} L${cx - w * 0.05} ${cy + h * 0.55} L${cx - w * 0.28} ${cy + h * 0.35} Z`
@@ -111,9 +103,6 @@ const bunting = (y0, sag, n, colors) =>
     return { x: 400 * t, y: y0 + 4 * sag * t * (1 - t), color: colors[i % colors.length] }
   })
 
-// Spirit Tracks: two rails as quadratic curves from the foreground to the tower's base. The
-// route keeps both rails on the land the whole way (checked against the scene's hills), and the
-// ties and the train are placed from these same curves so everything stays on the track.
 const quad = (t, p0, c, p2) => (1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t ** 2 * p2
 const RAILS = [
   [[40, 225], [170, 180], [296, 166]],
@@ -126,7 +115,6 @@ const railTies = Array.from({ length: 16 }, (_, i) => {
   const [a, b] = RAILS.map((rail) => railPoint(t, rail))
   return { d: `M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, w: 5 - t * 4 }
 })
-// The train sits on the centerline between the rails, turned to follow the track there.
 const trackCenter = (t) => {
   const [a, b] = RAILS.map((rail) => railPoint(t, rail))
   return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
@@ -138,7 +126,6 @@ const trainTransform = (() => {
   return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`
 })()
 
-// 25 x 14 tile map for the retro overworld scene.
 const OVERWORLD = [
   'MMMMMMMMMMMMMMMMMMMMMMMMM',
   'MMMMMMMCMMMMMMMMMMMMMMMMM',
@@ -202,7 +189,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
     <g :clip-path="url('frame')">
       <rect width="400" height="225" :fill="url('sky')" />
 
-      <!-- Skyward Sword: a sky island above a sea of clouds -->
       <template v-if="slug === 'skyward-sword'">
         <defs>
           <linearGradient :id="id('dusk')" x1="0" y1="0" x2="0" y2="1">
@@ -246,7 +232,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </g>
       </template>
 
-      <!-- The Minish Cap: the world at a tiny scale -->
       <template v-else-if="slug === 'minish-cap'">
         <defs>
           <linearGradient :id="id('meadow')" x1="0" y1="0" x2="0" y2="1">
@@ -277,7 +262,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <circle v-for="(s, i) in stars.slice(0, 12)" :key="`ff-${i}`" :cx="s.x" :cy="40 + s.y" r="1.6" fill="#f6e27a" :opacity="s.o" />
       </template>
 
-      <!-- Four Swords: four lights rising from a shrine -->
       <template v-else-if="slug === 'four-swords'">
         <circle v-for="(s, i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" fill="#fff" :opacity="s.o" />
         <polygon
@@ -287,7 +271,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
           :fill="col"
           opacity="0.35"
         />
-        <!-- Pillars and steps run down into the ground; the hill is drawn over their bases. -->
         <rect x="120" y="120" width="12" height="92" fill="#4b545e" />
         <rect x="268" y="120" width="12" height="92" fill="#4b545e" />
         <rect x="116" y="114" width="20" height="7" fill="#5d6670" />
@@ -301,7 +284,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <circle v-for="(s, i) in stars.slice(0, 14)" :key="`sp-${i}`" :cx="150 + s.x / 4" :cy="60 + s.y / 2" r="1.5" :fill="colors.secondary" :opacity="s.o" />
       </template>
 
-      <!-- Ocarina of Time: a temple beneath a sky split between night and day -->
       <template v-else-if="slug === 'ocarina-of-time'">
         <defs>
           <linearGradient :id="id('day')" x1="0" y1="0" x2="0" y2="1">
@@ -331,7 +313,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <path d="M190 174 L190 146 Q200 134 210 146 L210 174 Z" fill="#3a3a48" />
       </template>
 
-      <!-- A Link to the Past: a light world mirrored by a dark one -->
       <template v-else-if="slug === 'a-link-to-the-past'">
         <defs>
           <linearGradient :id="id('light')" x1="0" y1="0" x2="0" y2="1">
@@ -353,7 +334,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         >
           <rect width="400" height="113" :fill="world.sky" />
           <path :d="hills(88, 10, 50, 0.4, 113)" :fill="world.h1" />
-          <!-- A rise under the castle so its walls stand on the hill. -->
           <path d="M136 113 Q146 88 200 88 Q254 88 264 113 Z" :fill="world.h1" />
           <rect x="174" y="62" width="52" height="34" :fill="world.castle" />
           <rect x="166" y="50" width="13" height="46" :fill="world.castle" />
@@ -369,7 +349,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <rect y="109" width="400" height="7" :fill="colors.secondary" opacity="0.5" :filter="url('glow')" />
       </template>
 
-      <!-- Oracle of Seasons & Ages: a tree of four seasons inside a ring of time -->
       <template v-else-if="slug === 'oracle-games'">
         <rect v-for="(col, i) in seasonColors" :key="`band-${i}`" :x="i * 100" width="100" height="225" :fill="col" opacity="0.12" />
         <circle cx="200" cy="100" r="96" fill="none" :stroke="colors.secondary" stroke-width="2" stroke-dasharray="3 7" opacity="0.6" />
@@ -389,7 +368,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <rect v-for="(s, i) in stars.slice(22, 30)" :key="`al-${i}`" :x="210 + s.x / 5" :y="140 + s.y / 3" width="4" height="3" fill="#e08a3c" :transform="`rotate(${s.x} ${210 + s.x / 5} ${140 + s.y / 3})`" />
       </template>
 
-      <!-- Link's Awakening: an island with a giant egg on the mountaintop -->
       <template v-else-if="slug === 'links-awakening'">
         <circle v-for="(s, i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" fill="#fff" :opacity="s.o" />
         <circle cx="338" cy="44" r="16" fill="#f5ecd0" />
@@ -419,7 +397,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <rect x="70" y="186" width="34" height="6" rx="2" fill="#7a5a3a" transform="rotate(-8 87 189)" />
       </template>
 
-      <!-- A Link Between Worlds: a crack in a wall onto another land -->
       <template v-else-if="slug === 'a-link-between-worlds'">
         <defs>
           <pattern :id="id('bricks')" width="40" height="20" patternUnits="userSpaceOnUse">
@@ -461,7 +438,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <ellipse cx="204" cy="210" rx="60" ry="6" :fill="colors.secondary" opacity="0.25" />
       </template>
 
-      <!-- Tri Force Heroes: a festival town strung with bunting -->
       <template v-else-if="slug === 'tri-force-heroes'">
         <defs>
           <linearGradient :id="id('fest')" x1="0" y1="0" x2="0" y2="1">
@@ -489,7 +465,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <rect v-for="(p, i) in confetti" :key="`c-${i}`" :x="p.x" :y="p.y" width="5" height="3" :fill="p.color" :transform="`rotate(${p.rot} ${p.x} ${p.y})`" />
       </template>
 
-      <!-- Echoes of Wisdom: rifts tearing across a meadow, with copied objects floating nearby -->
       <template v-else-if="slug === 'echoes-of-wisdom'">
         <defs>
           <linearGradient :id="id('meadow')" x1="0" y1="0" x2="0" y2="1">
@@ -517,7 +492,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <circle v-for="(s, i) in stars.slice(0, 16)" :key="`sp-${i}`" :cx="s.x" :cy="20 + s.y * 0.5" r="1.4" fill="#fff" :opacity="s.o" />
       </template>
 
-      <!-- The Legend of Zelda: a retro tiled overworld -->
       <template v-else-if="slug === 'the-legend-of-zelda'">
         <rect width="400" height="225" fill="#fcd8a8" />
         <g v-for="(cell, i) in overworld" :key="i">
@@ -539,7 +513,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </g>
       </template>
 
-      <!-- Zelda II: a palace on the horizon in a side-scrolling world -->
       <template v-else-if="slug === 'zelda-ii'">
         <defs>
           <linearGradient :id="id('dusk')" x1="0" y1="0" x2="0" y2="1">
@@ -576,7 +549,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </g>
       </template>
 
-      <!-- Majora's Mask: a looming moon over a clock-tower town -->
       <template v-else-if="slug === 'majoras-mask'">
         <defs>
           <linearGradient :id="id('doom')" x1="0" y1="0" x2="0" y2="1">
@@ -601,7 +573,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <rect v-for="(e, i) in embers" :key="`e-${i}`" :x="e.x" :y="e.y" width="2" height="2" fill="#f6c06a" :opacity="e.o * 0.7" />
       </template>
 
-      <!-- Twilight Princess: a castle swallowed by twilight -->
       <template v-else-if="slug === 'twilight-princess'">
         <defs>
           <linearGradient :id="id('twilight')" x1="0" y1="0" x2="0" y2="1">
@@ -633,7 +604,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         />
       </template>
 
-      <!-- Four Swords Adventures: a castle flying four colored banners -->
       <template v-else-if="slug === 'four-swords-adventures'">
         <defs>
           <linearGradient :id="id('dawn')" x1="0" y1="0" x2="0" y2="1">
@@ -643,7 +613,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </defs>
         <rect width="400" height="225" :fill="url('dawn')" />
         <path :d="hills(150, 14, 60, 0.8)" fill="#3b2f5a" />
-        <!-- A broad rise under the castle so its walls stand on the land. -->
         <path d="M100 225 L100 166 Q118 152 160 152 L240 152 Q282 152 300 166 L300 225 Z" fill="#3b2f5a" />
         <rect x="150" y="96" width="100" height="62" fill="#20183a" />
         <rect v-for="(x, i) in [140, 176, 212, 248]" :key="`tw-${i}`" :x="x" :y="80 - (i % 3 === 0 ? 0 : 14)" width="14" :height="78 + (i % 3 === 0 ? 0 : 14)" fill="#20183a" />
@@ -656,7 +625,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <path d="M200 156 Q170 180 230 196 Q260 206 210 225" stroke="#c9b48a" stroke-width="7" fill="none" opacity="0.7" />
       </template>
 
-      <!-- The Wind Waker: a small sailboat on the open sea -->
       <template v-else-if="slug === 'the-wind-waker'">
         <defs>
           <linearGradient :id="id('day')" x1="0" y1="0" x2="0" y2="1">
@@ -692,7 +660,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <path d="M201 108 Q178 130 201 156 Z" fill="#e2d6b8" />
       </template>
 
-      <!-- Phantom Hourglass: a ghost ship in the fog -->
       <template v-else-if="slug === 'phantom-hourglass'">
         <defs>
           <linearGradient :id="id('night')" x1="0" y1="0" x2="0" y2="1">
@@ -724,7 +691,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </g>
       </template>
 
-      <!-- Spirit Tracks: a steam train heading toward a distant tower -->
       <template v-else-if="slug === 'spirit-tracks'">
         <defs>
           <linearGradient :id="id('day')" x1="0" y1="0" x2="0" y2="1">
@@ -733,7 +699,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
           </linearGradient>
         </defs>
         <rect width="400" height="225" :fill="url('day')" />
-        <!-- The tower runs down behind the hill (drawn below), so it rises out of the land. -->
         <rect x="292" y="34" width="20" height="138" fill="#d8d0bf" />
         <rect v-for="i in 5" :key="`band-${i}`" x="288" :y="40 + (i - 1) * 24" width="28" height="5" fill="#b8ae98" />
         <path d="M290 34 L302 16 L314 34 Z" fill="#b8ae98" />
@@ -742,8 +707,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <path :d="hills(178, 8, 40, 1.8)" fill="#3f7a4a" />
         <path v-for="(tie, i) in railTies" :key="`tie-${i}`" :d="tie.d" stroke="#6b4a2f" :stroke-width="tie.w" />
         <path :d="railPaths" stroke="#9aa3ad" stroke-width="2.5" fill="none" />
-        <!-- The train sits on the track's centerline, angled to follow it toward the tower.
-             Local coordinates: y = 0 is the track, +x points toward the tower. -->
         <g :transform="trainTransform">
           <circle v-for="(p, i) in [[16, -60, 8], [2, -74, 10], [-16, -90, 13], [-38, -104, 15]]" :key="`smoke-${i}`" :cx="p[0]" :cy="p[1]" :r="p[2]" fill="#fff" :opacity="0.8 - i * 0.16" />
           <rect x="-40" y="-42" width="26" height="36" rx="2" fill="#8a2a2a" />
@@ -760,7 +723,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         </g>
       </template>
 
-      <!-- Breath of the Wild: a wide vista over a ruined, haunted castle -->
       <template v-else-if="slug === 'breath-of-the-wild'">
         <defs>
           <linearGradient :id="id('dawn')" x1="0" y1="0" x2="0" y2="1">
@@ -773,7 +735,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <circle cx="306" cy="146" r="34" fill="#fff2c9" opacity="0.3" />
         <circle cx="306" cy="146" r="20" fill="#fff2c9" />
         <path :d="hills(122, 24, 60, 1)" fill="#4f6f8a" opacity="0.85" />
-        <!-- The walls run down behind the nearer ridge (drawn below), so the castle stands on it. -->
         <g fill="#2a2a3a">
           <rect x="186" y="104" width="30" height="38" />
           <rect x="180" y="94" width="8" height="48" />
@@ -796,7 +757,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
         <path d="M120 48 q5 -5 10 0 q5 -5 10 0 M146 60 q4 -4 8 0 q4 -4 8 0" stroke="#23405e" stroke-width="2" fill="none" />
       </template>
 
-      <!-- Tears of the Kingdom: sky islands above a glowing chasm -->
       <template v-else-if="slug === 'tears-of-the-kingdom'">
         <defs>
           <linearGradient :id="id('sky2')" x1="0" y1="0" x2="0" y2="1">
@@ -823,7 +783,6 @@ const seasonColors = ['#f2a7c3', '#5fbf5a', '#e08a3c', '#eaf3fb']
           />
           <path :d="islandTop(isle[0], isle[1], isle[2])" fill="#6fbf8a" />
         </g>
-        <!-- A small castle standing on the big island. -->
         <g fill="#c4cfca">
           <rect x="172" y="46" width="12" height="22" />
           <rect x="216" y="46" width="12" height="22" />

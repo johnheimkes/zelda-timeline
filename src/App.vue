@@ -10,8 +10,6 @@ import { consoles } from './data/releases'
 import { eras, sideStories } from './data/timeline'
 import { pages } from './pages'
 
-// 'story' is the official timeline, split into eras. 'release' is every game in the order it
-// came out, split into console sections. Both share this layout.
 const props = defineProps({ page: { type: String, default: 'story' } })
 const isStory = props.page === 'story'
 const sections = isStory ? eras : consoles
@@ -39,13 +37,10 @@ const activeEraId = ref(sections[0].id)
 const activeEra = computed(() => sections.find((e) => e.id === activeEraId.value))
 const sectionRefs = ref([])
 const heroRef = ref(null)
-// True once the title section has mostly scrolled away. It blurs the starry background and
-// shows the current-era indicators, which stay hidden while you're still at the title.
 const pastHero = ref(false)
 let observer
 let heroObserver
 
-// Switch the Vuetify theme to whichever era section crosses the middle of the screen.
 const setEra = (id) => {
   if (id === activeEraId.value) return
   activeEraId.value = id
@@ -59,16 +54,11 @@ onMounted(() => {
     },
     { rootMargin: '-50% 0px -50% 0px' },
   )
-  // Refs can briefly be null during a hot reload, so skip anything that isn't mounted.
   sectionRefs.value.filter(Boolean).forEach((el) => observer.observe(el))
 
-  // The root is the bottom half of the screen, so the hero stops intersecting it
-  // once its bottom edge rises past the middle.
   heroObserver = new IntersectionObserver(
     ([entry]) => {
       pastHero.value = !entry.isIntersecting
-      // Back at the title, always show the first era's colors. A jump to the top
-      // (Home key, fast scroll) can skip every section, leaving a later era's theme.
       if (entry.isIntersecting) setEra(sections[0].id)
     },
     { rootMargin: '-50% 0px 0px 0px' },
@@ -81,7 +71,6 @@ onBeforeUnmount(() => {
   heroObserver?.disconnect()
 })
 
-// Jump instead of animating when the visitor prefers reduced motion.
 const scrollBehavior = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -90,11 +79,8 @@ const scrollTo = (id) =>
 
 const branches = eras.slice(1, 4)
 const branchIds = new Set(branches.map((b) => b.id))
-// The "Choose a path" shortcut only makes sense while reading one of the three branches.
 const inBranch = computed(() => pastHero.value && branchIds.has(activeEraId.value))
 
-// Both shortcuts move keyboard focus to where they land, since the button that was
-// clicked fades away once you get there.
 const heroTitleRef = ref(null)
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: scrollBehavior() })
@@ -109,7 +95,6 @@ const scrollToSplit = () => {
 
 <template>
   <v-app>
-    <!-- One glow layer per era; they cross-fade as the active era changes. -->
     <div class="ambient" aria-hidden="true">
       <div
         v-for="era in sections"
@@ -123,7 +108,6 @@ const scrollToSplit = () => {
       />
     </div>
 
-    <!-- Stars sit behind the drifting patterns; both blur once you're into the timeline. -->
     <div class="backdrop" :class="{ 'backdrop--blurred': pastHero }" aria-hidden="true">
       <StarField />
       <RuneField />
@@ -143,12 +127,10 @@ const scrollToSplit = () => {
             {{ activeEra.title }}
           </v-chip>
         </v-fade-transition>
-        <!-- The other page. A plain link, since each page is its own prerendered file. -->
         <v-btn :href="otherPage.href" variant="text" class="page-link">{{ otherPage.label }}</v-btn>
       </template>
     </v-app-bar>
 
-    <!-- Era jump list, fixed on the right on wider screens. -->
     <nav
       v-if="mdAndUp"
       class="era-nav"
@@ -169,7 +151,6 @@ const scrollToSplit = () => {
       </button>
     </nav>
 
-    <!-- Floating shortcuts, shown once you're past the title. -->
     <nav class="quick-nav" aria-label="Page shortcuts">
       <v-fade-transition>
         <v-btn
@@ -257,7 +238,6 @@ const scrollToSplit = () => {
                 </div>
               </template>
 
-              <!-- A story event between games: compact, no artwork. -->
               <v-card v-if="game.type === 'event'" class="event-card" rounded="lg" variant="outlined">
                 <v-card-item>
                   <div class="event-card__label text-secondary">Between games</div>
@@ -267,7 +247,6 @@ const scrollToSplit = () => {
                 <v-card-text class="event-card__text">{{ game.summary }}</v-card-text>
               </v-card>
 
-              <!-- A remake or remaster (release-order page): text only, no artwork. -->
               <v-card v-else-if="game.kind" class="remake-card" rounded="lg" variant="outlined">
                 <v-card-item>
                   <div class="event-card__label text-secondary">{{ game.label }}</div>
@@ -291,7 +270,6 @@ const scrollToSplit = () => {
             </v-timeline-item>
           </v-timeline>
 
-          <!-- The split after Ocarina of Time. -->
           <div v-if="era.id === 'myth'" id="split" class="split">
             <BranchMark class="split__icon" />
             <h3 class="split__title">The timeline splits into three</h3>

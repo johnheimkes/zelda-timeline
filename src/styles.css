@@ -1,14 +1,9 @@
-/* Hylia Serif (Beta v0.009) by Omni Jacala, free to use: https://artsyomni.com/hyliaserif
-   index.html preloads it so headings rarely show the Georgia fallback. */
 @font-face {
   font-family: 'Hylia Serif';
   src: url('/fonts/HyliaSerifBeta-Regular.otf') format('opentype');
   font-display: swap;
 }
 
-/* A local font sized to match Inter, used until Inter loads, so text keeps the same line breaks
-   and nothing shifts when Inter arrives. Arial, Liberation Sans and Arimo share the same metrics.
-   The values were measured against Inter itself (width ratio, ascent and descent). */
 @font-face {
   font-family: 'Inter Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Arimo');
@@ -24,8 +19,6 @@
   --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
 }
 
-/* Vuetify's utility classes are switched off (src/styles/vuetify-settings.scss). These are the
-   only ones the site uses, in Vuetify's own layer so they sit in the same place in the cascade. */
 @layer vuetify-utilities {
   .text-center { text-align: center; }
   .text-left { text-align: left; }
@@ -54,7 +47,6 @@ body {
   font-family: var(--font-body);
 }
 
-/* Theme swaps change Vuetify's CSS variables; these transitions make the swap a fade. */
 .v-application,
 .v-app-bar,
 .v-card,
@@ -90,8 +82,6 @@ body {
   opacity: 1;
 }
 
-/* Stars and drifting patterns. Fixed so its fixed children still cover the viewport
-   when the blur filter makes this layer their containing block. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -105,8 +95,6 @@ body {
   filter: blur(2px);
 }
 
-/* Freeze the drifting patterns in place while blurred; they resume from the same spot.
-   The extra class outranks the component's own animation shorthand. */
 .backdrop.backdrop--blurred .rune {
   animation-play-state: paused;
 }
@@ -221,7 +209,6 @@ body {
   line-height: 1.3;
 }
 
-/* "Also on GameCube" and similar, on the release-order page. */
 .game-card__also {
   font-size: 0.8rem;
   font-weight: 600;
@@ -234,15 +221,12 @@ body {
   opacity: 0.85;
 }
 
-/* Story events between games: quieter than game cards, with a dashed outline. */
 .event-card {
   max-width: 400px;
   border: 1px dashed rgba(var(--v-theme-secondary), 0.45) !important;
   background: rgba(var(--v-theme-surface), 0.7) !important;
 }
 
-/* Remakes and remasters on the release-order page: text-only, like an event card, but with a
-   solid border so they read as releases rather than story events. */
 .remake-card {
   max-width: 400px;
   border: 1px solid rgba(var(--v-theme-primary), 0.4) !important;
@@ -282,16 +266,11 @@ body {
   max-width: 900px;
 }
 
-/* Floating "Choose a path" and "Back to top" buttons, bottom right. */
-/* Each button has a fixed spot, so one appearing or fading out never moves the other
-   (which would count as a layout shift). */
 .quick-nav {
   position: fixed;
   right: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 6;
-  /* A real width so the absolutely placed buttons size to their content; clicks pass through
-     the empty area to the page underneath. */
   width: 260px;
   pointer-events: none;
 }
@@ -325,7 +304,6 @@ body {
   height: 22px;
 }
 
-/* Focus lands on the title after "Back to top"; it isn't interactive, so no outline. */
 .hero__title:focus {
   outline: none;
 }
@@ -350,7 +328,6 @@ body {
   opacity: 0.6;
 }
 
-/* Equal-height buttons whose titles wrap to different line counts, so center the text. */
 .split__card {
   cursor: pointer;
   height: 100%;
@@ -406,15 +383,10 @@ body {
   gap: 14px;
 }
 
-/* The release-order page has 19 sections, so its dots sit closer together to fit on shorter
-   laptop screens. */
 .era-nav--dense {
   gap: 6px;
 }
 
-/* The era dots are desktop-only. The app removes them below Vuetify's md breakpoint, but the
-   prerendered page is the desktop layout, so hide them by CSS until the app takes over.
-   This must come after the rule above to win. */
 @media (max-width: 839.98px) {
   .era-nav {
     display: none;
@@ -462,15 +434,12 @@ body {
   box-shadow: 0 0 12px var(--dot);
 }
 
-/* Keep the timeline from crowding the fixed era nav on mid-size screens. */
 @media (min-width: 960px) and (max-width: 1280px) {
   .era__container {
     padding-right: 120px;
   }
 }
 
-/* Wide enough for the longest era name, so the right-aligned chip keeps the same left edge as
-   the name changes; otherwise it would register as a layout shift. */
 .era-chip {
   min-width: 11.5rem;
   justify-content: center;
@@ -482,7 +451,6 @@ body {
   }
 }
 
-/* The link to the other page (story order or release order) in the header. */
 .page-link.v-btn {
   text-transform: none;
   letter-spacing: 0.02em;

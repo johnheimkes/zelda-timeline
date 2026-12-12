@@ -1,9 +1,3 @@
-// Each era maps to a Vuetify theme of the same id (see src/plugins/vuetify.js).
-// Each game's card art is an original scene in GameEmblem.vue, keyed by slug.
-// A file at src/assets/games/<slug>.(jpg|png|webp) replaces it.
-// Entries with type: 'event' are story events between games; they render as smaller cards
-// with a `when` label instead of a year and platform.
-
 export const eras = [
   {
     id: 'myth',

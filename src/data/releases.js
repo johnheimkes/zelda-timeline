@@ -1,12 +1,3 @@
-// The release-order page: every game from the story timeline, plus official remakes and
-// remasters (text-only cards), in the order each first came out, grouped into one section per
-// run of releases on the same console. When the series moves to another console and later
-// comes back, the console gets a second section with the same colors.
-// Each section maps to a Vuetify theme of the same id (see src/plugins/vuetify.js).
-// Game summaries come from the story timeline in timeline.js, matched by slug. Remakes and
-// remasters carry their own summary. Ports, re-releases and enhanced editions aren't listed.
-// Dates are each game's earliest release anywhere, from its English Wikipedia infobox.
-
 import { eras } from './timeline'
 
 const palettes = {
@@ -283,7 +274,6 @@ export const consoles = sections.map(({ palette, games, ...section }) => ({
   ...section,
   colors: palettes[palette ?? section.id],
   games: games.map((entry) => {
-    // A remake or remaster: a text-only card, labeled with the game it's based on.
     if (!Array.isArray(entry)) {
       const { date, region, of, ...remake } = entry
       const original = storyGames.get(of)
@@ -298,7 +288,6 @@ export const consoles = sections.map(({ palette, games, ...section }) => ({
     const [slug, date, region, also] = entry
     const game = storyGames.get(slug)
     if (!game) throw new Error(`releases.js: no game with slug "${slug}" in timeline.js`)
-    // `released` is shown under the year, and as the card subtitle on phones.
     return { ...game, released: releasedOn(date, region), also }
   }),
 }))

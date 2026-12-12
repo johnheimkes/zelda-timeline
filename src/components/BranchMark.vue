@@ -1,5 +1,4 @@
 <template>
-  <!-- The site's three-way branch mark (same as the favicon), one color per branch. -->
   <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M32 36 C32 26 16 26 16 14" stroke="#7bd36a" />

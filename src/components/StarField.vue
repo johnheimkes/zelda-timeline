@@ -1,8 +1,5 @@
 <script setup>
-// A fixed, faintly twinkling star field behind the page, matching the link-preview image.
-// Positions are percentages and radii are pixels, so stars stay the same size on any screen.
 
-// Deterministic randomness so the sky looks the same on every visit.
 let seed = 11
 const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
 
@@ -13,10 +10,8 @@ const stars = Array.from({ length: 120 }, (_, i) => ({
   opacity: +(rand() * 0.45 + 0.15).toFixed(2),
   twinkle: rand() < 0.5,
   duration: `${(2.5 + rand() * 4).toFixed(1)}s`,
-  // Negative delays start each twinkle partway through, so they don't pulse in sync.
   delay: `${(-rand() * 8).toFixed(1)}s`,
   warm: i % 9 === 0,
-  // Every other star is dropped on narrow screens to keep the density even.
   wideOnly: i % 2 === 1,
 }))
 </script>
@@ -52,7 +47,6 @@ const stars = Array.from({ length: 120 }, (_, i) => ({
   animation: twinkle var(--duration) ease-in-out var(--delay) infinite;
 }
 
-/* Each twinkling star dims well below its resting brightness, then flares and swells. */
 @keyframes twinkle {
   0%,
   100% {

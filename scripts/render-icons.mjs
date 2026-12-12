@@ -1,5 +1,3 @@
-// Renders the favicon PNGs and the 1200x630 link-preview image into public/.
-// Uses macOS Quick Look (qlmanage) to rasterize SVG and sips to resize, so it needs macOS.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,7 +7,6 @@ const root = new URL('..', import.meta.url).pathname
 const pub = join(root, 'public')
 const tmp = mkdtempSync(join(tmpdir(), 'zelda-icons-'))
 
-// The branching mark from public/favicon.svg, without its background tile.
 const mark = `
   <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 36 C32 26 16 26 16 14" stroke="#7bd36a" />
@@ -22,13 +19,11 @@ const mark = `
   <circle cx="48" cy="12" r="4.5" fill="#4fc3f7" />
   <circle cx="32" cy="36" r="5" fill="#f0cc6b" />`
 
-// iOS draws its own rounded corners, so the touch icon is full-bleed with padding.
 const appleIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" fill="#0b1322" />
   <g transform="translate(9.6 9.6) scale(0.7)">${mark}</g>
 </svg>`
 
-// Deterministic star field so the preview renders the same every time.
 let seed = 7
 const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
 const stars = Array.from(
@@ -40,9 +35,6 @@ const stars = Array.from(
 const font = readFileSync(join(pub, 'fonts/HyliaSerifBeta-Regular.otf')).toString('base64')
 const sans = "-apple-system, 'Helvetica Neue', Arial, sans-serif"
 
-// Quick Look renders into a square, and a square viewBox with no width/height fills it exactly.
-// The viewBox starts at y=-285 so the 1200x630 image sits in the middle of the 1200x1200
-// square, where sips's centered crop (it ignores --cropOffset) takes it back out.
 const ogImage = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -285 1200 1200">
   <defs>
     <style>
@@ -86,7 +78,6 @@ const ogImage = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -285 1200 12
   </g>
 </svg>`
 
-// Rasterize an SVG with Quick Look; returns the PNG path (max dimension = size).
 const render = (name, svg, size) => {
   const src = join(tmp, `${name}.svg`)
   writeFileSync(src, svg)
@@ -97,7 +88,6 @@ const resize = (png, size, out) =>
   execFileSync('sips', ['-z', String(size), String(size), png, '--out', join(pub, out)], { stdio: 'ignore' })
 
 try {
-  // Crop the centered 1200x630 out of Quick Look's square and save it as a JPEG.
   execFileSync(
     'sips',
     ['-c', '630', '1200', '-s', 'format', 'jpeg', '-s', 'formatOptions', '88',
